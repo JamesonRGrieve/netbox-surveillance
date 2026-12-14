@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST CRUD against a real DB and the real API client (no mocks)."""
 
+import unittest
+
 from utilities.testing import APIViewTestCases
 
 from netbox_surveillance.choices import RecordingModeChoices, StreamRoleChoices, TriggerActionChoices
@@ -16,7 +18,16 @@ class _CRUD(
     APIViewTestCases.UpdateObjectViewTestCase,
     APIViewTestCases.DeleteObjectViewTestCase,
 ):
-    pass
+    # Plugin API views register under the `plugins-api:<app_label>-api` namespace; without this
+    # override the test base reverses `<app_label>-api:…` (no `plugins-api` prefix) and every test
+    # fails with NoReverseMatch. See utilities/testing/api.py.
+    view_namespace = "plugins-api:netbox_surveillance"
+
+    @classmethod
+    def setUpClass(cls):
+        if cls is _CRUD:
+            raise unittest.SkipTest("abstract API test base")
+        super().setUpClass()
 
 
 class CameraAPITest(_CRUD):
