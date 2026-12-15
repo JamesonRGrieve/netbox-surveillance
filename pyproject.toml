@@ -14,7 +14,8 @@ authors = [{ name = "Jameson" }]
 keywords = ["netbox", "netbox-plugin", "cctv", "nvr", "camera", "doorbell", "frigate", "reolink", "doorbird"]
 classifiers = ["Framework :: Django", "Programming Language :: Python :: 3"]
 # SipEndpoint.extension FKs netbox-telephony's Extension (N7): telephony owns SIP identity. Hard dependency.
-dependencies = ["netbox-telephony"]
+# The OpenBao-reference validator is netbox-services' (N8).
+dependencies = ["netbox-services", "netbox-telephony"]
 
 [project.urls]
 Repository = "https://github.com/JamesonRGrieve/netbox-surveillance"

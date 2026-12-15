@@ -4,11 +4,11 @@ AGPL-3.0 NetBox 4.6 plugin, the vendor-neutral SoT for cameras, NVRs and door st
 card 50). Sibling plugins (`../netbox-meshcore`, `../netbox-database`) set the conventions; the
 Zephyrex SOP collective holds the cross-repo rules.
 
-- **Depends on netbox-telephony** (`required_plugins = ["netbox_telephony"]`, N7): `SipEndpoint.extension` is a
+- **Depends on netbox-telephony** (`required_plugins = ["netbox_services", "netbox_telephony"]`, N7): `SipEndpoint.extension` is a
   one-to-one link (PROTECT) to the telephony Extension the station registers as; telephony owns SIP identity (the
   number is the SIP user, its `secret_ref` the password path). Everything else FKs core NetBox by string label.
 - **Secret policy:** no password, passcode or keypad code is ever a field. `*_ref` fields are
-  OpenBao paths checked by `validate_openbao_ref`.
+  OpenBao paths checked by `validate_openbao_ref` (netbox-services', N8; re-exported from `models.py`).
 - **Typed columns only:** no JSON blobs, no config_context.
 - **Generated layers:** forms, tables, views, URLs, serializers and viewsets are built from
   `forms.FORM_FIELDS`; adding a model means adding it to `models.MODELS`, `FORM_FIELDS`,
