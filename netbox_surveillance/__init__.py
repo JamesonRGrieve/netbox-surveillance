@@ -7,7 +7,8 @@ The devices themselves, their interfaces, addresses and WiFi stay native DCIM / 
 Every model here hangs off ``dcim.Device``. The ``reolink`` and ``doorbird`` OpenTofu providers
 realize these rows on the devices; Frigate reads cameras and streams from the same rows.
 
-**Standalone SoT, no plugin dependency.** FKs only core NetBox.
+**Depends on netbox-telephony** (N7, card 593): a SIP endpoint registers as a telephony Extension, which owns SIP
+identity. Everything else FKs core NetBox.
 
 **Secret policy (load-bearing):** no password, passcode or keypad code is ever a field here.
 ``*_ref`` fields are OpenBao KV path references, validated by :func:`validate_openbao_ref`.
@@ -27,6 +28,7 @@ class NetBoxSurveillanceConfig(PluginConfig):
     base_url = "surveillance"
     min_version = "4.6.0"
     max_version = "4.6.99"
+    required_plugins = ["netbox_telephony"]
 
 
 config = NetBoxSurveillanceConfig

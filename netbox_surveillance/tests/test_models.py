@@ -4,7 +4,10 @@
 from dcim.models import Device, DeviceRole, DeviceType, Manufacturer, Site
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
 from django.test import TestCase
+from netbox_telephony.models import Extension
+from virtualization.models import Cluster, ClusterType, VirtualMachine
 
 from netbox_surveillance.choices import (
     RecordingModeChoices,
@@ -24,6 +27,12 @@ from netbox_surveillance.models import (
     validate_openbao_ref,
     validate_week_table,
 )
+
+
+def make_pbx(name: str) -> VirtualMachine:
+    ctype, _ = ClusterType.objects.get_or_create(name="PVE", slug="pve")
+    cluster, _ = Cluster.objects.get_or_create(name="core", type=ctype)
+    return VirtualMachine.objects.create(name=name, cluster=cluster)
 
 
 def make_device(name):
@@ -148,12 +157,18 @@ class DoorStationTest(TestCase):
             with self.assertRaises(ValidationError):
                 DoorTriggerWindow(trigger=t, start_second=start, end_second=end).full_clean()
 
-    def test_sip_registration_needs_user_and_ref(self):
-        s = SipEndpoint(device=self.door, register_url="pbx.local")
+    def test_sip_registration_needs_an_extension(self) -> None:
+        """N7: a station registers as a telephony Extension, which owns the SIP user and password ref."""
+        s = SipEndpoint(device=self.door, register_url="pbx.example.com")
         with self.assertRaises(ValidationError):
             s.full_clean()
-        s.register_user, s.password_ref = "101", "prod/zephyrex/infra/shop/shop-doorbird/sip"
+        pbx = make_pbx("pbx-sip")
+        s.extension = Extension.objects.create(pbx=pbx, number="101", name="Door", secret_ref="prod/example/door/sip")
         s.full_clean()
+        s.save()
+        self.assertEqual(Extension.objects.get(number="101").sip_endpoint, s)
+        with self.assertRaises(ProtectedError):
+            s.extension.delete()
         s.mic_volume = 0
         with self.assertRaises(ValidationError):
             s.full_clean()

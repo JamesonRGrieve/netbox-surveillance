@@ -272,8 +272,15 @@ class SipEndpoint(_Base):
     device = models.OneToOneField("dcim.Device", on_delete=models.CASCADE, related_name="sip_endpoint")
     enabled = models.BooleanField(default=False)
     register_url = models.CharField(max_length=255, blank=True, help_text="SIP proxy host; blank for peer-to-peer.")
-    register_user = models.CharField(max_length=100, blank=True)
-    password_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
+    extension = models.OneToOneField(
+        "netbox_telephony.Extension",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sip_endpoint",
+        help_text="The PBX extension the station registers as (N7): its number is the SIP user and its secret_ref "
+        "the password's OpenBao path. netbox-telephony owns SIP identity.",
+    )
     incoming_call_enable = models.BooleanField(default=False)
     incoming_call_user = models.CharField(max_length=255, blank=True)
     dtmf = models.BooleanField(default=False)
@@ -295,13 +302,13 @@ class SipEndpoint(_Base):
         ordering = ["device"]
         verbose_name = "SIP endpoint"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device} SIP"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
-        if self.register_url and not (self.register_user and self.password_ref):
-            raise ValidationError({"register_url": "Registration needs register_user and password_ref."})
+        if self.register_url and self.extension_id is None:
+            raise ValidationError({"extension": "Registering with a SIP proxy needs the extension it registers as."})
 
 
 MODELS = (

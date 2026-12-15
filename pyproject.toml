@@ -13,8 +13,8 @@ license = "AGPL-3.0-or-later"
 authors = [{ name = "Jameson" }]
 keywords = ["netbox", "netbox-plugin", "cctv", "nvr", "camera", "doorbell", "frigate", "reolink", "doorbird"]
 classifiers = ["Framework :: Django", "Programming Language :: Python :: 3"]
-# Standalone: FKs only core NetBox (dcim.Device). No required_plugins.
-dependencies = []
+# SipEndpoint.extension FKs netbox-telephony's Extension (N7): telephony owns SIP identity. Hard dependency.
+dependencies = ["netbox-telephony"]
 
 [project.urls]
 Repository = "https://github.com/JamesonRGrieve/netbox-surveillance"

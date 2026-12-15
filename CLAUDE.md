@@ -4,7 +4,9 @@ AGPL-3.0 NetBox 4.6 plugin, the vendor-neutral SoT for cameras, NVRs and door st
 card 50). Sibling plugins (`../netbox-meshcore`, `../netbox-database`) set the conventions; the
 Zephyrex SOP collective holds the cross-repo rules.
 
-- **Standalone:** FKs only core NetBox (`"dcim.Device"` string labels); no `required_plugins`.
+- **Depends on netbox-telephony** (`required_plugins = ["netbox_telephony"]`, N7): `SipEndpoint.extension` is a
+  one-to-one link (PROTECT) to the telephony Extension the station registers as; telephony owns SIP identity (the
+  number is the SIP user, its `secret_ref` the password path). Everything else FKs core NetBox by string label.
 - **Secret policy:** no password, passcode or keypad code is ever a field. `*_ref` fields are
   OpenBao paths checked by `validate_openbao_ref`.
 - **Typed columns only:** no JSON blobs, no config_context.
