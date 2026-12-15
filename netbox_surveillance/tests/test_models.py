@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model validation against a real test database (no mocks)."""
 
+from typing import Any
+
 from dcim.models import Device, DeviceRole, DeviceType, Manufacturer, Site
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
-from django.db.models import ProtectedError
+from django.db import IntegrityError, models, transaction
 from django.test import TestCase
+from netbox_services.orm import manager
 from netbox_telephony.models import Extension
 from virtualization.models import Cluster, ClusterType, VirtualMachine
 
@@ -29,18 +31,18 @@ from netbox_surveillance.models import (
 )
 
 
-def make_pbx(name: str) -> VirtualMachine:
-    ctype, _ = ClusterType.objects.get_or_create(name="PVE", slug="pve")
-    cluster, _ = Cluster.objects.get_or_create(name="core", type=ctype)
-    return VirtualMachine.objects.create(name=name, cluster=cluster)
+def make_pbx(name: str) -> Any:
+    ctype, _ = manager(ClusterType).get_or_create(name="PVE", slug="pve")
+    cluster, _ = manager(Cluster).get_or_create(name="core", type=ctype)
+    return manager(VirtualMachine).create(name=name, cluster=cluster)
 
 
 def make_device(name):
-    site = Site.objects.get_or_create(name="Shop", slug="shop")[0]
-    mfr = Manufacturer.objects.get_or_create(name="Generic", slug="generic")[0]
-    dt = DeviceType.objects.get_or_create(manufacturer=mfr, model="Cam", slug="cam")[0]
-    role = DeviceRole.objects.get_or_create(name="IP Camera", slug="ip-camera")[0]
-    return Device.objects.create(name=name, site=site, device_type=dt, role=role)
+    site = manager(Site).get_or_create(name="Shop", slug="shop")[0]
+    mfr = manager(Manufacturer).get_or_create(name="Generic", slug="generic")[0]
+    dt = manager(DeviceType).get_or_create(manufacturer=mfr, model="Cam", slug="cam")[0]
+    role = manager(DeviceRole).get_or_create(name="IP Camera", slug="ip-camera")[0]
+    return manager(Device).create(name=name, site=site, device_type=dt, role=role)
 
 
 class ValidatorTest(TestCase):
@@ -71,19 +73,19 @@ class CameraTest(TestCase):
         cam.full_clean()
 
     def test_one_camera_per_recorder_channel(self):
-        Camera.objects.create(name="a", device=self.nvr, recorder=self.nvr, channel=0)
+        manager(Camera).create(name="a", device=self.nvr, recorder=self.nvr, channel=0)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            Camera.objects.create(name="b", device=self.nvr, recorder=self.nvr, channel=0)
+            manager(Camera).create(name="b", device=self.nvr, recorder=self.nvr, channel=0)
 
     def test_stream_role_unique_and_cascade(self):
-        cam = Camera.objects.create(name="a", device=self.nvr)
-        Stream.objects.create(camera=cam, role=StreamRoleChoices.MAIN, frigate_record=True)
+        cam = manager(Camera).create(name="a", device=self.nvr)
+        manager(Stream).create(camera=cam, role=StreamRoleChoices.MAIN, frigate_record=True)
         with self.assertRaises(IntegrityError), transaction.atomic():
-            Stream.objects.create(camera=cam, role=StreamRoleChoices.MAIN)
-        RecordingSchedule.objects.create(camera=cam, mode=RecordingModeChoices.MOTION, week_table="1" * 168)
+            manager(Stream).create(camera=cam, role=StreamRoleChoices.MAIN)
+        manager(RecordingSchedule).create(camera=cam, mode=RecordingModeChoices.MOTION, week_table="1" * 168)
         cam.delete()
-        self.assertFalse(Stream.objects.exists())
-        self.assertFalse(RecordingSchedule.objects.exists())
+        self.assertFalse(manager(Stream).exists())
+        self.assertFalse(manager(RecordingSchedule).exists())
 
 
 class NotificationTest(TestCase):
@@ -94,7 +96,7 @@ class NotificationTest(TestCase):
             n.full_clean()
         n.target = "https://ha.local/hook"
         n.full_clean()
-        n.camera = Camera.objects.create(name="elsewhere", device=other)
+        n.camera = manager(Camera).create(name="elsewhere", device=other)
         with self.assertRaises(ValidationError):
             n.full_clean()
 
@@ -102,7 +104,7 @@ class NotificationTest(TestCase):
 class DoorStationTest(TestCase):
     def setUp(self):
         self.door = make_device("shop-doorbird")
-        self.relay = DoorRelay.objects.create(device=self.door, number=1, name="shop door")
+        self.relay = manager(DoorRelay).create(device=self.door, number=1, name="shop door")
 
     def test_keypad_needs_ref_and_doorbell_has_none(self):
         t = DoorTrigger(
@@ -132,7 +134,7 @@ class DoorStationTest(TestCase):
         )
         with self.assertRaises(ValidationError):
             t.full_clean()
-        other_relay = DoorRelay.objects.create(device=make_device("other"), number=1)
+        other_relay = manager(DoorRelay).create(device=make_device("other"), number=1)
         t.relay = other_relay
         with self.assertRaises(ValidationError):
             t.full_clean()
@@ -145,7 +147,7 @@ class DoorStationTest(TestCase):
             http.full_clean()
 
     def test_window_half_hour_and_order(self):
-        t = DoorTrigger.objects.create(
+        t = manager(DoorTrigger).create(
             device=self.door,
             input=TriggerInputChoices.DOORBELL,
             input_label="1",
@@ -159,15 +161,15 @@ class DoorStationTest(TestCase):
 
     def test_sip_registration_needs_an_extension(self) -> None:
         """N7: a station registers as a telephony Extension, which owns the SIP user and password ref."""
-        s = SipEndpoint(device=self.door, register_url="pbx.example.com")
+        s: Any = SipEndpoint(device=self.door, register_url="pbx.example.com")
         with self.assertRaises(ValidationError):
             s.full_clean()
         pbx = make_pbx("pbx-sip")
-        s.extension = Extension.objects.create(pbx=pbx, number="101", name="Door", secret_ref="prod/example/door/sip")
+        s.extension = manager(Extension).create(pbx=pbx, number="101", name="Door", secret_ref="prod/example/door/sip")
         s.full_clean()
         s.save()
-        self.assertEqual(Extension.objects.get(number="101").sip_endpoint, s)
-        with self.assertRaises(ProtectedError):
+        self.assertEqual(manager(Extension).get(number="101").sip_endpoint, s)
+        with self.assertRaises(models.ProtectedError):
             s.extension.delete()
         s.mic_volume = 0
         with self.assertRaises(ValidationError):

@@ -298,7 +298,7 @@ class SipEndpoint(_Base):
 
     def clean(self) -> None:
         super().clean()
-        if self.register_url and self.extension_id is None:
+        if self.register_url and getattr(self, "extension_id", None) is None:
             raise ValidationError({"extension": "Registering with a SIP proxy needs the extension it registers as."})
 
 

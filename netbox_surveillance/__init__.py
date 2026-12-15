@@ -28,7 +28,7 @@ class NetBoxSurveillanceConfig(PluginConfig):
     base_url = "surveillance"
     min_version = "4.6.0"
     max_version = "4.6.99"
-    required_plugins = ["netbox_services", "netbox_telephony"]
+    required_plugins = ("netbox_services", "netbox_telephony")
 
 
 config = NetBoxSurveillanceConfig

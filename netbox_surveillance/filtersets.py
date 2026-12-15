@@ -132,7 +132,7 @@ class SipEndpointFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = SipEndpoint
-        fields = ["id", "enabled", "extension_id"]
+        fields = ("id", "enabled", "extension_id")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(device__name__icontains=value) | Q(register_url__icontains=value))
