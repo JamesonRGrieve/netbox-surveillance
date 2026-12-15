@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Model validation against a real test database (no mocks)."""
 
+from importlib import import_module
 from typing import Any
 
 from dcim.models import Device, DeviceRole, DeviceType, Manufacturer, Site
@@ -22,6 +23,7 @@ from netbox_surveillance.models import (
     DoorRelay,
     DoorTrigger,
     DoorTriggerWindow,
+    MotionDetection,
     Notification,
     RecordingSchedule,
     SipEndpoint,
@@ -79,10 +81,15 @@ class CameraTest(TestCase):
 
     def test_stream_role_unique_and_cascade(self):
         cam = manager(Camera).create(name="a", device=self.nvr)
-        manager(Stream).create(camera=cam, role=StreamRoleChoices.MAIN, frigate_record=True)
+        stream = manager(Stream).create(camera=cam, role=StreamRoleChoices.MAIN, frigate_record=True)
         with self.assertRaises(IntegrityError), transaction.atomic():
             manager(Stream).create(camera=cam, role=StreamRoleChoices.MAIN)
-        manager(RecordingSchedule).create(camera=cam, mode=RecordingModeChoices.MOTION, week_table="1" * 168)
+        schedule = manager(RecordingSchedule).create(camera=cam, mode=RecordingModeChoices.MOTION, week_table="1" * 168)
+        motion = manager(MotionDetection).create(camera=cam)
+        self.assertEqual(stream.get_role_color(), StreamRoleChoices.colors.get(StreamRoleChoices.MAIN))
+        self.assertEqual(schedule.get_mode_color(), RecordingModeChoices.colors.get(RecordingModeChoices.MOTION))
+        self.assertEqual(str(motion), "a motion")
+        self.assertIn("/plugins/", cam.get_absolute_url())
         cam.delete()
         self.assertFalse(manager(Stream).exists())
         self.assertFalse(manager(RecordingSchedule).exists())
@@ -96,6 +103,7 @@ class NotificationTest(TestCase):
             n.full_clean()
         n.target = "https://ha.local/hook"
         n.full_clean()
+        self.assertEqual(str(n), "nvr http ha")
         n.camera = manager(Camera).create(name="elsewhere", device=other)
         with self.assertRaises(ValidationError):
             n.full_clean()
@@ -154,7 +162,9 @@ class DoorStationTest(TestCase):
             action=TriggerActionChoices.RELAY,
             relay=self.relay,
         )
-        DoorTriggerWindow(trigger=t, start_second=0, end_second=604799).full_clean()
+        week: Any = DoorTriggerWindow(trigger=t, start_second=0, end_second=604799)
+        week.full_clean()
+        self.assertEqual(str(week), f"{t} 0-604799")
         for start, end in ((900, 2000), (3600, 1800), (0, 604800)):
             with self.assertRaises(ValidationError):
                 DoorTriggerWindow(trigger=t, start_second=start, end_second=end).full_clean()
@@ -168,9 +178,25 @@ class DoorStationTest(TestCase):
         s.extension = manager(Extension).create(pbx=pbx, number="101", name="Door", secret_ref="prod/example/door/sip")
         s.full_clean()
         s.save()
+        self.assertEqual(str(s), "shop-doorbird SIP")
         self.assertEqual(manager(Extension).get(number="101").sip_endpoint, s)
         with self.assertRaises(models.ProtectedError):
             s.extension.delete()
         s.mic_volume = 0
         with self.assertRaises(ValidationError):
             s.full_clean()
+
+
+class FilterSetSearchTest(TestCase):
+    """Every filterset's free-text ``q`` search runs against the database (each model's search fields exist)."""
+
+    def test_every_filterset_searches(self) -> None:
+        module: Any = import_module("netbox_surveillance.filtersets")
+        found = 0
+        for name in dir(module):
+            filterset: Any = getattr(module, name)
+            if name.endswith("FilterSet") and getattr(filterset, "__module__", "") == module.__name__:
+                queryset = manager(filterset.Meta.model).all()
+                self.assertEqual(filterset({"q": "no-such-name"}, queryset).qs.count(), 0)
+                found += 1
+        self.assertEqual(found, 9)
