@@ -38,7 +38,7 @@ from .choices import (
 WEEK_HOURS = 168
 WEEK_SECONDS = 7 * 24 * 3600
 HALF_HOUR = 1800
-_WEEK_TABLE = re.compile(r"[01]{%d}" % WEEK_HOURS)
+_WEEK_TABLE = re.compile(rf"[01]{{{WEEK_HOURS}}}")
 
 
 def validate_week_table(value):
@@ -75,10 +75,10 @@ class Camera(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ["name"]
-        constraints = [
-            models.UniqueConstraint(fields=["recorder", "channel"], name="surveillance_camera_unique_channel")
-        ]
+        ordering = ("name",)
+        constraints = (
+            models.UniqueConstraint(fields=["recorder", "channel"], name="surveillance_camera_unique_channel"),
+        )
 
     def __str__(self):
         return self.name
@@ -103,8 +103,8 @@ class Stream(_Base):
     frigate_detect = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["camera", "role"]
-        constraints = [models.UniqueConstraint(fields=["camera", "role"], name="surveillance_stream_unique_role")]
+        ordering = ("camera", "role")
+        constraints = (models.UniqueConstraint(fields=["camera", "role"], name="surveillance_stream_unique_role"),)
 
     def __str__(self):
         return f"{self.camera} {self.role}"
@@ -119,7 +119,7 @@ class RecordingSchedule(_Base):
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
 
     class Meta:
-        ordering = ["camera"]
+        ordering = ("camera",)
 
     def __str__(self):
         return f"{self.camera} recording"
@@ -137,7 +137,7 @@ class MotionDetection(_Base):
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
 
     class Meta:
-        ordering = ["camera"]
+        ordering = ("camera",)
         verbose_name = "Motion detection"
         verbose_name_plural = "Motion detection"
 
@@ -160,10 +160,10 @@ class Notification(_Base):
     secret_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
 
     class Meta:
-        ordering = ["device", "name"]
-        constraints = [
-            models.UniqueConstraint(fields=["device", "kind", "name"], name="surveillance_notification_unique")
-        ]
+        ordering = ("device", "name")
+        constraints = (
+            models.UniqueConstraint(fields=["device", "kind", "name"], name="surveillance_notification_unique"),
+        )
 
     def __str__(self):
         return f"{self.device} {self.kind} {self.name}"
@@ -183,8 +183,8 @@ class DoorRelay(_Base):
     passcode_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
 
     class Meta:
-        ordering = ["device", "number"]
-        constraints = [models.UniqueConstraint(fields=["device", "number"], name="surveillance_relay_unique")]
+        ordering = ("device", "number")
+        constraints = (models.UniqueConstraint(fields=["device", "number"], name="surveillance_relay_unique"),)
 
     def __str__(self):
         return f"{self.device} relay {self.number}"
@@ -210,13 +210,13 @@ class DoorTrigger(_Base):
     enabled = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ["device", "input", "input_label", "action"]
-        constraints = [
+        ordering = ("device", "input", "input_label", "action")
+        constraints = (
             models.UniqueConstraint(
                 fields=["device", "input", "input_label", "action", "relay", "notification"],
                 name="surveillance_trigger_unique",
-            )
-        ]
+            ),
+        )
 
     def __str__(self):
         return f"{self.device} {self.input}:{self.input_label} → {self.action}"
@@ -245,8 +245,8 @@ class DoorTriggerWindow(_Base):
     )
 
     class Meta:
-        ordering = ["trigger", "start_second"]
-        constraints = [models.UniqueConstraint(fields=["trigger", "start_second"], name="surveillance_window_unique")]
+        ordering = ("trigger", "start_second")
+        constraints = (models.UniqueConstraint(fields=["trigger", "start_second"], name="surveillance_window_unique"),)
 
     def __str__(self):
         return f"{self.trigger} {self.start_second}-{self.end_second}"
@@ -290,7 +290,7 @@ class SipEndpoint(_Base):
     )
 
     class Meta:
-        ordering = ["device"]
+        ordering = ("device",)
         verbose_name = "SIP endpoint"
 
     def __str__(self) -> str:

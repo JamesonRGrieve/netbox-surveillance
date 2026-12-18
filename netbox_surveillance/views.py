@@ -10,6 +10,7 @@ def _detail_fields(model):
     shown = [f for f in FORM_FIELDS[model] if f != "tags"]
 
     def get_extra_context(self, request, instance):
+        del request
         return {"fields": [(model._meta.get_field(f).verbose_name, getattr(instance, f)) for f in shown]}
 
     return get_extra_context

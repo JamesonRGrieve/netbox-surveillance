@@ -35,7 +35,7 @@ class CameraFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = Camera
-        fields = ["id", "name", "channel"]
+        fields = ("id", "name", "channel")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
@@ -48,7 +48,7 @@ class StreamFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = Stream
-        fields = ["id", "frigate_record", "frigate_detect"]
+        fields = ("id", "frigate_record", "frigate_detect")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(camera__name__icontains=value) | Q(rtsp_path__icontains=value))
@@ -60,7 +60,7 @@ class RecordingScheduleFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = RecordingSchedule
-        fields = ["id"]
+        fields = ("id",)
 
     def search(self, queryset, name, value):
         return queryset.filter(camera__name__icontains=value)
@@ -71,7 +71,7 @@ class MotionDetectionFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = MotionDetection
-        fields = ["id", "enabled"]
+        fields = ("id", "enabled")
 
     def search(self, queryset, name, value):
         return queryset.filter(camera__name__icontains=value)
@@ -84,7 +84,7 @@ class NotificationFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = Notification
-        fields = ["id", "name", "enabled"]
+        fields = ("id", "name", "enabled")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(target__icontains=value))
@@ -95,7 +95,7 @@ class DoorRelayFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = DoorRelay
-        fields = ["id", "number", "name"]
+        fields = ("id", "number", "name")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(name__icontains=value) | Q(device__name__icontains=value))
@@ -110,7 +110,7 @@ class DoorTriggerFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = DoorTrigger
-        fields = ["id", "input_label", "enabled"]
+        fields = ("id", "input_label", "enabled")
 
     def search(self, queryset, name, value):
         return queryset.filter(Q(input_label__icontains=value) | Q(device__name__icontains=value))
@@ -121,7 +121,7 @@ class DoorTriggerWindowFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = DoorTriggerWindow
-        fields = ["id", "start_second", "end_second"]
+        fields = ("id", "start_second", "end_second")
 
     def search(self, queryset, name, value):
         return queryset.filter(trigger__input_label__icontains=value)

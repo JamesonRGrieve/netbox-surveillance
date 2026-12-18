@@ -2,6 +2,7 @@
 """REST CRUD against a real DB and the real API client (no mocks)."""
 
 import unittest
+from typing import Any, ClassVar
 
 from utilities.testing import APIViewTestCases
 
@@ -32,8 +33,8 @@ class _CRUD(
 
 class CameraAPITest(_CRUD):
     model = Camera
-    brief_fields = ["device", "display", "id", "name", "url"]
-    bulk_update_data = {"description": "updated"}
+    brief_fields: ClassVar[Any] = ["device", "display", "id", "name", "url"]
+    bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
     def setUpTestData(cls):
@@ -47,8 +48,8 @@ class CameraAPITest(_CRUD):
 
 class StreamAPITest(_CRUD):
     model = Stream
-    brief_fields = ["camera", "display", "id", "role", "url"]
-    bulk_update_data = {"fps": 15}
+    brief_fields: ClassVar[Any] = ["camera", "display", "id", "role", "url"]
+    bulk_update_data: ClassVar[Any] = {"fps": 15}
 
     @classmethod
     def setUpTestData(cls):
@@ -61,8 +62,8 @@ class StreamAPITest(_CRUD):
 
 class RecordingScheduleAPITest(_CRUD):
     model = RecordingSchedule
-    brief_fields = ["camera", "display", "id", "mode", "url"]
-    bulk_update_data = {"mode": RecordingModeChoices.OFF}
+    brief_fields: ClassVar[Any] = ["camera", "display", "id", "mode", "url"]
+    bulk_update_data: ClassVar[Any] = {"mode": RecordingModeChoices.OFF}
 
     @classmethod
     def setUpTestData(cls):
@@ -77,8 +78,8 @@ class RecordingScheduleAPITest(_CRUD):
 
 class DoorRelayAPITest(_CRUD):
     model = DoorRelay
-    brief_fields = ["device", "display", "id", "number", "url"]
-    bulk_update_data = {"name": "door"}
+    brief_fields: ClassVar[Any] = ["device", "display", "id", "number", "url"]
+    bulk_update_data: ClassVar[Any] = {"name": "door"}
 
     @classmethod
     def setUpTestData(cls):
@@ -92,8 +93,8 @@ class DoorRelayAPITest(_CRUD):
 
 class DoorTriggerAPITest(_CRUD):
     model = DoorTrigger
-    brief_fields = ["device", "display", "id", "input", "url"]
-    bulk_update_data = {"enabled": False}
+    brief_fields: ClassVar[Any] = ["device", "display", "id", "input", "url"]
+    bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
     def setUpTestData(cls):
