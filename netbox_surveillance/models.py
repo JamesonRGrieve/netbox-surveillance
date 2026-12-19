@@ -18,6 +18,7 @@ KV paths and are validated by :func:`validate_openbao_ref`.
 """
 
 import re
+from typing import ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -75,7 +76,7 @@ class Camera(_Base):
     description = models.CharField(max_length=200, blank=True)
 
     class Meta:
-        ordering = ("name",)
+        ordering: ClassVar[list[str]] = ["name"]
         constraints = (
             models.UniqueConstraint(fields=["recorder", "channel"], name="surveillance_camera_unique_channel"),
         )
@@ -103,7 +104,7 @@ class Stream(_Base):
     frigate_detect = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ("camera", "role")
+        ordering: ClassVar[list[str]] = ["camera", "role"]
         constraints = (models.UniqueConstraint(fields=["camera", "role"], name="surveillance_stream_unique_role"),)
 
     def __str__(self):
@@ -119,7 +120,7 @@ class RecordingSchedule(_Base):
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
 
     class Meta:
-        ordering = ("camera",)
+        ordering: ClassVar[list[str]] = ["camera"]
 
     def __str__(self):
         return f"{self.camera} recording"
@@ -137,7 +138,7 @@ class MotionDetection(_Base):
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
 
     class Meta:
-        ordering = ("camera",)
+        ordering: ClassVar[list[str]] = ["camera"]
         verbose_name = "Motion detection"
         verbose_name_plural = "Motion detection"
 
@@ -160,7 +161,7 @@ class Notification(_Base):
     secret_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
 
     class Meta:
-        ordering = ("device", "name")
+        ordering: ClassVar[list[str]] = ["device", "name"]
         constraints = (
             models.UniqueConstraint(fields=["device", "kind", "name"], name="surveillance_notification_unique"),
         )
@@ -183,7 +184,7 @@ class DoorRelay(_Base):
     passcode_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
 
     class Meta:
-        ordering = ("device", "number")
+        ordering: ClassVar[list[str]] = ["device", "number"]
         constraints = (models.UniqueConstraint(fields=["device", "number"], name="surveillance_relay_unique"),)
 
     def __str__(self):
@@ -210,7 +211,7 @@ class DoorTrigger(_Base):
     enabled = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ("device", "input", "input_label", "action")
+        ordering: ClassVar[list[str]] = ["device", "input", "input_label", "action"]
         constraints = (
             models.UniqueConstraint(
                 fields=["device", "input", "input_label", "action", "relay", "notification"],
@@ -245,7 +246,7 @@ class DoorTriggerWindow(_Base):
     )
 
     class Meta:
-        ordering = ("trigger", "start_second")
+        ordering: ClassVar[list[str]] = ["trigger", "start_second"]
         constraints = (models.UniqueConstraint(fields=["trigger", "start_second"], name="surveillance_window_unique"),)
 
     def __str__(self):
@@ -290,7 +291,7 @@ class SipEndpoint(_Base):
     )
 
     class Meta:
-        ordering = ("device",)
+        ordering: ClassVar[list[str]] = ["device"]
         verbose_name = "SIP endpoint"
 
     def __str__(self) -> str:
