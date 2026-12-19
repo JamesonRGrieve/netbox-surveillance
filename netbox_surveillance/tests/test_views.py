@@ -7,6 +7,7 @@ from importlib import import_module
 from typing import Any
 
 from netbox_services.orm import manager
+from netbox_telephony.models import Extension
 
 from netbox_surveillance.models import (
     Camera,
@@ -36,6 +37,7 @@ class SurveillanceViewsTest(_TestCase):
         cls.user = users_mod.User.objects.create_superuser("surveillance-viewer", "viewer@example.com", "pass")
         helpers: Any = import_module("netbox_surveillance.tests.test_models")
         device = helpers.make_device("view-device")
+        extension = manager(Extension).create(pbx=helpers.make_pbx("pbx-view"), number="101", name="Door")
         camera = manager(Camera).create(name="view-camera", device=device, recorder=device, channel=1)
         relay = manager(DoorRelay).create(device=device, number=1)
         trigger = manager(DoorTrigger).create(device=device, input="doorbell", action="relay", relay=relay)
@@ -53,10 +55,7 @@ class SurveillanceViewsTest(_TestCase):
                 trigger=trigger, start_second=28800, end_second=64800
             ),
             "sipendpoint": manager(SipEndpoint).create(
-                device=device,
-                register_url="sip.example.com",
-                register_user="door1",
-                password_ref="demo/example/sip/door1",
+                device=device, register_url="sip.example.com", extension=extension
             ),
         }
 
