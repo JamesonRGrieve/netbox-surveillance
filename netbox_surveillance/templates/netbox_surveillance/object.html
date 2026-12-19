@@ -10,7 +10,7 @@
         {% for name, value in fields %}
         <tr>
           <th scope="row">{{ name|bettertitle }}</th>
-          <td>{% if value.get_absolute_url %}{{ value|linkify }}{% else %}{{ value|placeholder }}{% endif %}</td>
+          <td>{% if value.get_absolute_url %}{{ value|linkify }}{% elif value is True or value is False %}{% checkmark value %}{% else %}{{ value|placeholder }}{% endif %}</td>
         </tr>
         {% endfor %}
       </table>

@@ -2,6 +2,7 @@
 from typing import Any
 
 from netbox.views import generic
+from netbox_services.detail import field_label
 
 from . import filtersets
 from .forms import FILTER_FORMS, FORM_FIELDS, MODEL_FORMS
@@ -10,9 +11,10 @@ from .tables import TABLES
 
 def _shown(instance: Any, field: Any) -> tuple[str, Any]:
     """One detail row: the field's name and its value, a choice by its label rather than its stored key."""
+    label = field_label(str(field.verbose_name))
     if field.choices:
-        return field.verbose_name, getattr(instance, f"get_{field.name}_display")()
-    return field.verbose_name, getattr(instance, field.name)
+        return label, getattr(instance, f"get_{field.name}_display")()
+    return label, getattr(instance, field.name)
 
 
 def _detail_fields(model: Any) -> Any:

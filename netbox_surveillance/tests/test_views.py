@@ -70,6 +70,12 @@ class SurveillanceViewsTest(_TestCase):
         self.assertContains(resp, f"<td>{stream.get_role_display()}</td>")
         self.assertNotContains(resp, f"<td>{stream.role}</td>")
 
+    def test_detail_shows_ticks_and_initialisms(self) -> None:
+        resp = self.client.get(self.objects["sipendpoint"].get_absolute_url())
+        self.assertContains(resp, "DTMF")
+        for text in ("<td>True</td>", "<td>False</td>"):
+            self.assertNotContains(resp, text)
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 
