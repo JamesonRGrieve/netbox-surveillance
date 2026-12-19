@@ -63,6 +63,13 @@ class SurveillanceViewsTest(_TestCase):
         resp = self.client.get(self.objects["sipendpoint"].get_absolute_url())
         self.assertContains(resp, "sip.example.com")
 
+    def test_detail_shows_names_and_choice_labels(self) -> None:
+        stream = self.objects["stream"]
+        resp = self.client.get(stream.get_absolute_url())
+        self.assertContains(resp, "Role")
+        self.assertContains(resp, f"<td>{stream.get_role_display()}</td>")
+        self.assertNotContains(resp, f"<td>{stream.role}</td>")
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 

@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Any
+
 from netbox.views import generic
 
 from . import filtersets
@@ -6,12 +8,19 @@ from .forms import FILTER_FORMS, FORM_FIELDS, MODEL_FORMS
 from .tables import TABLES
 
 
-def _detail_fields(model):
+def _shown(instance: Any, field: Any) -> tuple[str, Any]:
+    """One detail row: the field's name and its value, a choice by its label rather than its stored key."""
+    if field.choices:
+        return field.verbose_name, getattr(instance, f"get_{field.name}_display")()
+    return field.verbose_name, getattr(instance, field.name)
+
+
+def _detail_fields(model: Any) -> Any:
     shown = [f for f in FORM_FIELDS[model] if f != "tags"]
 
-    def get_extra_context(self, request, instance):
+    def get_extra_context(self: Any, request: Any, instance: Any) -> dict[str, Any]:
         del request
-        return {"fields": [(model._meta.get_field(f).verbose_name, getattr(instance, f)) for f in shown]}
+        return {"fields": [_shown(instance, model._meta.get_field(f)) for f in shown]}
 
     return get_extra_context
 
