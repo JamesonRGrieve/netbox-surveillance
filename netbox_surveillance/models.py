@@ -42,7 +42,7 @@ HALF_HOUR = 1800
 _WEEK_TABLE = re.compile(rf"[01]{{{WEEK_HOURS}}}")
 
 
-def validate_week_table(value):
+def validate_week_table(value: str) -> None:
     """168 characters of 0/1, one per hour from Sunday 00:00. Blank is unset."""
     if value and not _WEEK_TABLE.fullmatch(value):
         raise ValidationError(f"Must be exactly {WEEK_HOURS} characters of 0 or 1 (one per hour).")
@@ -52,7 +52,7 @@ class _Base(NetBoxModel):
     class Meta:
         abstract = True
 
-    def get_absolute_url(self):
+    def get_absolute_url(self) -> str:
         return reverse(f"plugins:netbox_surveillance:{self._meta.model_name}", args=[self.pk])
 
 
@@ -81,10 +81,10 @@ class Camera(_Base):
             models.UniqueConstraint(fields=["recorder", "channel"], name="surveillance_camera_unique_channel"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.channel is not None and self.recorder_id is None:
             raise ValidationError({"channel": "A channel needs a recorder."})
@@ -107,10 +107,10 @@ class Stream(_Base):
         ordering: ClassVar[list[str]] = ["camera", "role"]
         constraints = (models.UniqueConstraint(fields=["camera", "role"], name="surveillance_stream_unique_role"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.camera} {self.role}"
 
-    def get_role_color(self):
+    def get_role_color(self) -> str | None:
         return StreamRoleChoices.colors.get(self.role)
 
 
@@ -122,10 +122,10 @@ class RecordingSchedule(_Base):
     class Meta:
         ordering: ClassVar[list[str]] = ["camera"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.camera} recording"
 
-    def get_mode_color(self):
+    def get_mode_color(self) -> str | None:
         return RecordingModeChoices.colors.get(self.mode)
 
 
@@ -142,7 +142,7 @@ class MotionDetection(_Base):
         verbose_name = "Motion detection"
         verbose_name_plural = "Motion detection"
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.camera} motion"
 
 
@@ -166,10 +166,10 @@ class Notification(_Base):
             models.UniqueConstraint(fields=["device", "kind", "name"], name="surveillance_notification_unique"),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device} {self.kind} {self.name}"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if "@" in self.target and "://" in self.target and self.target.split("://", 1)[1].split("/")[0].count("@"):
             raise ValidationError({"target": "Credentials belong in secret_ref, not in the target URL."})
@@ -187,7 +187,7 @@ class DoorRelay(_Base):
         ordering: ClassVar[list[str]] = ["device", "number"]
         constraints = (models.UniqueConstraint(fields=["device", "number"], name="surveillance_relay_unique"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device} relay {self.number}"
 
 
@@ -219,10 +219,10 @@ class DoorTrigger(_Base):
             ),
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.device} {self.input}:{self.input_label} → {self.action}"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.input in TriggerInputChoices.SECRET and not self.input_ref:
             raise ValidationError({"input_ref": "A code, transponder or fingerprint input needs its OpenBao ref."})
@@ -249,10 +249,10 @@ class DoorTriggerWindow(_Base):
         ordering: ClassVar[list[str]] = ["trigger", "start_second"]
         constraints = (models.UniqueConstraint(fields=["trigger", "start_second"], name="surveillance_window_unique"),)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.trigger} {self.start_second}-{self.end_second}"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.start_second is not None and self.start_second % HALF_HOUR:
             raise ValidationError({"start_second": "Must start on a half-hour (a multiple of 1800)."})

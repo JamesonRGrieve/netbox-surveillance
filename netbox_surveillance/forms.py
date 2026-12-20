@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from dcim.models import Device
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms.fields import DynamicModelChoiceField, TagFilterField
@@ -16,6 +20,9 @@ from .models import (
 )
 
 # Edit-form fields per model, and the FK fields that get a dynamic (API-backed) chooser.
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 FORM_FIELDS = {
     Camera: ["name", "device", "recorder", "channel", "description", "tags"],
     Stream: [
@@ -65,7 +72,7 @@ _FK_QUERYSETS = {
 _OPTIONAL_FKS = {"recorder", "relay", "notification"}
 
 
-def _model_form(model):
+def _model_form(model: type[Model]):
     attrs = {
         fk: DynamicModelChoiceField(
             queryset=_FK_QUERYSETS[fk](),
@@ -78,7 +85,7 @@ def _model_form(model):
     return type(f"{model.__name__}Form", (NetBoxModelForm,), attrs)
 
 
-def _filter_form(model):
+def _filter_form(model: type[Model]):
     return type(
         f"{model.__name__}FilterForm", (NetBoxModelFilterSetForm,), {"model": model, "tag": TagFilterField(model)}
     )

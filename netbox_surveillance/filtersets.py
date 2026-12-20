@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
 import django_filters
 from dcim.models import Device
 from django.db.models import Q
@@ -17,15 +21,18 @@ from .models import (
     Stream,
 )
 
+if TYPE_CHECKING:
+    from django.db.models import QuerySet
+
 # django-filter does not derive `<fk>_id` from a bare FK in Meta.fields; NetBox convention is an
 # explicit `<fk>_id` filter by PK.
 
 
-def _fk(field, queryset, label):
+def _fk(field: str, queryset: QuerySet[Any], label: str) -> django_filters.ModelMultipleChoiceFilter:
     return django_filters.ModelMultipleChoiceFilter(field_name=field, queryset=queryset, label=label)
 
 
-def _device(field="device"):
+def _device(field: str = "device") -> django_filters.ModelMultipleChoiceFilter:
     return _fk(field, Device.objects.all(), f"{field} (ID)")
 
 
@@ -37,7 +44,7 @@ class CameraFilterSet(NetBoxModelFilterSet):
         model = Camera
         fields = ("id", "name", "channel")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
@@ -50,7 +57,7 @@ class StreamFilterSet(NetBoxModelFilterSet):
         model = Stream
         fields = ("id", "frigate_record", "frigate_detect")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(camera__name__icontains=value) | Q(rtsp_path__icontains=value))
 
 
@@ -62,7 +69,7 @@ class RecordingScheduleFilterSet(NetBoxModelFilterSet):
         model = RecordingSchedule
         fields = ("id",)
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(camera__name__icontains=value)
 
 
@@ -73,7 +80,7 @@ class MotionDetectionFilterSet(NetBoxModelFilterSet):
         model = MotionDetection
         fields = ("id", "enabled")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(camera__name__icontains=value)
 
 
@@ -86,7 +93,7 @@ class NotificationFilterSet(NetBoxModelFilterSet):
         model = Notification
         fields = ("id", "name", "enabled")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(target__icontains=value))
 
 
@@ -97,7 +104,7 @@ class DoorRelayFilterSet(NetBoxModelFilterSet):
         model = DoorRelay
         fields = ("id", "number", "name")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(device__name__icontains=value))
 
 
@@ -112,7 +119,7 @@ class DoorTriggerFilterSet(NetBoxModelFilterSet):
         model = DoorTrigger
         fields = ("id", "input_label", "enabled")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(input_label__icontains=value) | Q(device__name__icontains=value))
 
 
@@ -123,7 +130,7 @@ class DoorTriggerWindowFilterSet(NetBoxModelFilterSet):
         model = DoorTriggerWindow
         fields = ("id", "start_second", "end_second")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(trigger__input_label__icontains=value)
 
 
@@ -134,5 +141,5 @@ class SipEndpointFilterSet(NetBoxModelFilterSet):
         model = SipEndpoint
         fields = ("id", "enabled", "extension_id")
 
-    def search(self, queryset, name, value):
+    def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(device__name__icontains=value) | Q(register_url__icontains=value))

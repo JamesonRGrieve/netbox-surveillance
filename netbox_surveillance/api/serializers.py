@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
 from importlib import import_module
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from dcim.api.serializers import DeviceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
@@ -9,11 +11,14 @@ from rest_framework import serializers
 from ..forms import FORM_FIELDS
 from ..models import Camera, DoorRelay, DoorTrigger, Notification
 
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 _META = ["id", "url", "display"]
 _TAIL = ["tags", "custom_fields", "created", "last_updated"]
 
 
-def _nested(model):
+def _nested(model: type[Model]):
     """The brief (nested) serializer of a plugin model, used by the models that point at it."""
     name = model._meta.model_name
     return type(
@@ -49,7 +54,7 @@ _FK_SERIALIZERS = {
 _OPTIONAL_CAMERA = {Notification}
 
 
-def _serializer(model):
+def _serializer(model: type[Model]):
     name = model._meta.model_name
     fields = [f for f in FORM_FIELDS[model] if f != "tags"]
     attrs = {

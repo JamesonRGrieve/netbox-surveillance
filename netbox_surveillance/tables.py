@@ -1,15 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django_tables2 as tables
 from netbox.tables import NetBoxTable, columns
 
 from .forms import FORM_FIELDS
 
 # Columns linkified when they hold a related object; choice columns get their colour badge.
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 _LINKED = {"device", "recorder", "camera", "relay", "notification", "trigger"}
 _CHOICES = {"role", "codec", "mode", "kind", "input", "action"}
 
 
-def _table(model):
+def _table(model: type[Model]):
     name = model._meta.model_name
     shown = [f for f in FORM_FIELDS[model] if f != "tags"]
     attrs = {

@@ -2,7 +2,7 @@
 from netbox.plugins import PluginMenu, PluginMenuButton, PluginMenuItem
 
 
-def _item(model, label):
+def _item(model: str, label: str) -> PluginMenuItem:
     return PluginMenuItem(
         link=f"plugins:netbox_surveillance:{model}_list",
         link_text=label,

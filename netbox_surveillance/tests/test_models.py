@@ -39,7 +39,7 @@ def make_pbx(name: str) -> Any:
     return manager(VirtualMachine).create(name=name, cluster=cluster)
 
 
-def make_device(name):
+def make_device(name: str):
     site = manager(Site).get_or_create(name="Shop", slug="shop")[0]
     mfr = manager(Manufacturer).get_or_create(name="Generic", slug="generic")[0]
     dt = manager(DeviceType).get_or_create(manufacturer=mfr, model="Cam", slug="cam")[0]

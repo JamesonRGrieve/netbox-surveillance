@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from netbox.views import generic
 from netbox_services.detail import field_label
@@ -7,6 +9,9 @@ from netbox_services.detail import field_label
 from . import filtersets
 from .forms import FILTER_FORMS, FORM_FIELDS, MODEL_FORMS
 from .tables import TABLES
+
+if TYPE_CHECKING:
+    from django.db.models import Model
 
 
 def _shown(instance: Any, field: Any) -> tuple[str, Any]:
@@ -27,7 +32,7 @@ def _detail_fields(model: Any) -> Any:
     return get_extra_context
 
 
-def _views(model):
+def _views(model: type[Model]):
     """The five generic views of one model: detail, list, edit, delete, bulk delete."""
     qs = model.objects.all()
     fs = getattr(filtersets, f"{model.__name__}FilterSet")

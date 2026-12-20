@@ -1,4 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from django.urls import path
 from netbox.views.generic import ObjectChangeLogView, ObjectJournalView
 
@@ -6,6 +10,9 @@ from .models import MODELS
 from .views import VIEWS
 
 # URL slug per model (also the REST route).
+if TYPE_CHECKING:
+    from django.db.models import Model
+
 SLUGS = {
     "camera": "cameras",
     "stream": "streams",
@@ -19,7 +26,7 @@ SLUGS = {
 }
 
 
-def _routes(model):
+def _routes(model: type[Model]):
     name, v = model._meta.model_name, VIEWS[model]
     slug = SLUGS[name]
     return [
