@@ -6,6 +6,8 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
+from django.test import TestCase
+from django.urls import reverse
 from netbox_services.orm import manager
 from netbox_telephony.models import Extension
 
@@ -21,13 +23,8 @@ from netbox_surveillance.models import (
     Stream,
 )
 
-_django_test: Any = import_module("django.test")
-_django_urls: Any = import_module("django.urls")
-_TestCase: Any = _django_test.TestCase
-_reverse: Any = _django_urls.reverse
 
-
-class SurveillanceViewsTest(_TestCase):
+class SurveillanceViewsTest(TestCase):
     user: Any
     objects: dict[str, Any]
 
@@ -78,7 +75,7 @@ class SurveillanceViewsTest(_TestCase):
 
     def test_api_returns_the_sip_extension_as_an_object(self) -> None:
         endpoint, extension = self.objects["sipendpoint"], self.objects["sipendpoint"].extension
-        url = _reverse("plugins-api:netbox_surveillance-api:sipendpoint-detail", kwargs={"pk": endpoint.pk})
+        url = reverse("plugins-api:netbox_surveillance-api:sipendpoint-detail", kwargs={"pk": endpoint.pk})
         nested = self.client.get(url).json()["extension"]
         self.assertEqual((nested["id"], nested["number"]), (extension.pk, "101"))
         self.assertNotIn("secret_ref", nested)
@@ -101,6 +98,6 @@ class SurveillanceViewsTest(_TestCase):
                 (f"plugins:netbox_surveillance:{name}_delete", {"pk": obj.pk}),
             ):
                 with self.subTest(route=route):
-                    resp = self.client.get(_reverse(route, kwargs=kwargs))
+                    resp = self.client.get(reverse(route, kwargs=kwargs))
                     expected = (200, 302) if route.endswith("_delete") else (200,)
                     self.assertIn(resp.status_code, expected)

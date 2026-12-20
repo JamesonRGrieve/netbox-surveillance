@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any, ClassVar
+
 from utilities.choices import ChoiceSet
 
 
@@ -6,21 +11,25 @@ class StreamRoleChoices(ChoiceSet):
     MAIN = "main"
     SUB = "sub"
     EXT = "ext"
-    CHOICES = ((MAIN, "Main", "blue"), (SUB, "Sub", "cyan"), (EXT, "Extra", "gray"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (MAIN, "Main", "blue"),
+        (SUB, "Sub", "cyan"),
+        (EXT, "Extra", "gray"),
+    )
 
 
 class CodecChoices(ChoiceSet):
     H264 = "h264"
     H265 = "h265"
     MJPEG = "mjpeg"
-    CHOICES = ((H264, "H.264"), (H265, "H.265"), (MJPEG, "MJPEG"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = ((H264, "H.264"), (H265, "H.265"), (MJPEG, "MJPEG"))
 
 
 class RecordingModeChoices(ChoiceSet):
     CONTINUOUS = "continuous"
     MOTION = "motion"
     OFF = "off"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (CONTINUOUS, "Continuous", "green"),
         (MOTION, "On motion", "blue"),
         (OFF, "Off", "gray"),
@@ -33,7 +42,13 @@ class NotificationKindChoices(ChoiceSet):
     FTP = "ftp"
     HTTP = "http"
     SIP = "sip"
-    CHOICES = ((PUSH, "Push"), (EMAIL, "Email"), (FTP, "FTP"), (HTTP, "HTTP(S)"), (SIP, "SIP call"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (PUSH, "Push"),
+        (EMAIL, "Email"),
+        (FTP, "FTP"),
+        (HTTP, "HTTP(S)"),
+        (SIP, "SIP call"),
+    )
 
 
 class TriggerInputChoices(ChoiceSet):
@@ -42,7 +57,7 @@ class TriggerInputChoices(ChoiceSet):
     MOTION = "motion"
     RFID = "rfid"
     FINGERPRINT = "fingerprint"
-    CHOICES = (
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
         (DOORBELL, "Doorbell button"),
         (KEYPAD, "Keypad code"),
         (MOTION, "Motion"),
@@ -59,4 +74,9 @@ class TriggerActionChoices(ChoiceSet):
     NOTIFY = "notify"
     HTTP = "http"
     SIP = "sip"
-    CHOICES = ((RELAY, "Open relay"), (NOTIFY, "Push / history"), (HTTP, "HTTP call"), (SIP, "SIP call"))
+    CHOICES: ClassVar[Sequence[tuple[Any, ...]]] = (
+        (RELAY, "Open relay"),
+        (NOTIFY, "Push / history"),
+        (HTTP, "HTTP call"),
+        (SIP, "SIP call"),
+    )

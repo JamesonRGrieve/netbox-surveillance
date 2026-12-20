@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import unittest
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from utilities.testing import APIViewTestCases
 
@@ -12,6 +12,9 @@ from netbox_surveillance.choices import RecordingModeChoices, StreamRoleChoices,
 from netbox_surveillance.models import Camera, DoorRelay, DoorTrigger, RecordingSchedule, Stream
 
 from .test_models import make_device
+
+if TYPE_CHECKING:
+    from django.db.models import Model
 
 
 class _CRUD(
@@ -27,16 +30,17 @@ class _CRUD(
     view_namespace = "plugins-api:netbox_surveillance"
 
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         if cls is _CRUD:
             raise unittest.SkipTest("abstract API test base")
         super().setUpClass()
 
 
 class CameraAPITest(_CRUD):
-    model = Camera
+    model: type[Model] = Camera
     brief_fields: ClassVar[Any] = ["device", "display", "id", "name", "url"]
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
+    create_data: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -49,9 +53,10 @@ class CameraAPITest(_CRUD):
 
 
 class StreamAPITest(_CRUD):
-    model = Stream
+    model: type[Model] = Stream
     brief_fields: ClassVar[Any] = ["camera", "display", "id", "role", "url"]
     bulk_update_data: ClassVar[Any] = {"fps": 15}
+    create_data: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -63,9 +68,10 @@ class StreamAPITest(_CRUD):
 
 
 class RecordingScheduleAPITest(_CRUD):
-    model = RecordingSchedule
+    model: type[Model] = RecordingSchedule
     brief_fields: ClassVar[Any] = ["camera", "display", "id", "mode", "url"]
     bulk_update_data: ClassVar[Any] = {"mode": RecordingModeChoices.OFF}
+    create_data: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -79,9 +85,10 @@ class RecordingScheduleAPITest(_CRUD):
 
 
 class DoorRelayAPITest(_CRUD):
-    model = DoorRelay
+    model: type[Model] = DoorRelay
     brief_fields: ClassVar[Any] = ["device", "display", "id", "number", "url"]
     bulk_update_data: ClassVar[Any] = {"name": "door"}
+    create_data: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -94,9 +101,10 @@ class DoorRelayAPITest(_CRUD):
 
 
 class DoorTriggerAPITest(_CRUD):
-    model = DoorTrigger
+    model: type[Model] = DoorTrigger
     brief_fields: ClassVar[Any] = ["device", "display", "id", "input", "url"]
     bulk_update_data: ClassVar[Any] = {"enabled": False}
+    create_data: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def setUpTestData(cls) -> None:

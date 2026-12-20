@@ -12,6 +12,7 @@ from .views import VIEWS
 # URL slug per model (also the REST route).
 if TYPE_CHECKING:
     from django.db.models import Model
+    from django.urls import URLPattern
 
 SLUGS = {
     "camera": "cameras",
@@ -46,4 +47,4 @@ def _routes(model: type[Model]):
     ]
 
 
-urlpatterns = [route for model in MODELS for route in _routes(model)]
+urlpatterns: list[URLPattern] = [route for model in MODELS for route in _routes(model)]

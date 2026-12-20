@@ -41,7 +41,7 @@ def make_pbx(name: str) -> Any:
     return manager(VirtualMachine).create(name=name, cluster=cluster)
 
 
-def make_device(name: str):
+def make_device(name: str) -> Device:
     site = manager(Site).get_or_create(name="Shop", slug="shop")[0]
     mfr = manager(Manufacturer).get_or_create(name="Generic", slug="generic")[0]
     dt = manager(DeviceType).get_or_create(manufacturer=mfr, model="Cam", slug="cam")[0]
@@ -66,6 +66,8 @@ class ValidatorTest(TestCase):
 
 
 class CameraTest(TestCase):
+    nvr: Device
+
     def setUp(self) -> None:
         self.nvr = make_device("nvr")
 
@@ -112,6 +114,9 @@ class NotificationTest(TestCase):
 
 
 class DoorStationTest(TestCase):
+    door: Device
+    relay: DoorRelay
+
     def setUp(self) -> None:
         self.door = make_device("shop-doorbird")
         self.relay = manager(DoorRelay).create(device=self.door, number=1, name="shop door")
