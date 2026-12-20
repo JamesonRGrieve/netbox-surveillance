@@ -76,6 +76,18 @@ class SurveillanceViewsTest(_TestCase):
         for text in ("<td>True</td>", "<td>False</td>"):
             self.assertNotContains(resp, text)
 
+    def test_api_returns_the_sip_extension_as_an_object(self) -> None:
+        endpoint, extension = self.objects["sipendpoint"], self.objects["sipendpoint"].extension
+        url = _reverse("plugins-api:netbox_surveillance-api:sipendpoint-detail", kwargs={"pk": endpoint.pk})
+        nested = self.client.get(url).json()["extension"]
+        self.assertEqual((nested["id"], nested["number"]), (extension.pk, "101"))
+        self.assertNotIn("secret_ref", nested)
+        refused = self.client.patch(url, {"extension": None}, content_type="application/json")
+        self.assertEqual(refused.status_code, 400, refused.content)
+        saved = self.client.patch(url, {"extension": extension.pk}, content_type="application/json")
+        self.assertEqual(saved.status_code, 200, saved.content)
+        self.assertEqual(saved.json()["extension"]["number"], "101")
+
     def setUp(self) -> None:
         self.client.force_login(self.user)
 

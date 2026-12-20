@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from importlib import import_module
+from typing import Any
+
 from dcim.api.serializers import DeviceSerializer
 from netbox.api.serializers import NetBoxModelSerializer
 from rest_framework import serializers
@@ -23,6 +26,9 @@ def _nested(model):
     )
 
 
+# Telephony generates its serializer classes too, so the module is read at runtime.
+_ExtensionSerializer: Any = import_module("netbox_telephony.api.serializers").ExtensionSerializer
+
 _NESTED = {m: _nested(m) for m in (Camera, DoorRelay, DoorTrigger, Notification)}
 _FK_SERIALIZERS = {
     "device": lambda req: DeviceSerializer(nested=True, required=req),
@@ -31,6 +37,7 @@ _FK_SERIALIZERS = {
     "relay": lambda req: _NESTED[DoorRelay](nested=True, required=False, allow_null=True),
     "notification": lambda req: _NESTED[Notification](nested=True, required=False, allow_null=True),
     "trigger": lambda req: _NESTED[DoorTrigger](nested=True, required=req),
+    "extension": lambda _req: _ExtensionSerializer(nested=True, required=False, allow_null=True),
 }
 # A model's optional camera FK (a notification may be for the whole device).
 _OPTIONAL_CAMERA = {Notification}
