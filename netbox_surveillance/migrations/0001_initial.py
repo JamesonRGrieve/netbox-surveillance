@@ -3,6 +3,10 @@
 #   python manage.py makemigrations netbox_surveillance --check --dry-run   (on a dev NetBox)
 # ("dcim", "0001_initial") and ("extras", "0001_initial") resolve through each app's squashed
 # initial's `replaces`. Standalone: depends on no other plugin's migrations.
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import django.core.validators
 import django.db.models.deletion
 import taggit.managers
@@ -11,6 +15,9 @@ from django.db import migrations, models
 
 import netbox_surveillance.choices
 import netbox_surveillance.models
+
+if TYPE_CHECKING:
+    from django.db.migrations.operations.base import Operation
 
 _BASE = [
     ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False)),
@@ -45,9 +52,9 @@ def _device(related):
 
 
 class Migration(migrations.Migration):
-    initial = True
-    dependencies = [("dcim", "0001_initial"), ("extras", "0001_initial")]
-    operations = [
+    initial: bool = True
+    dependencies: list[tuple[str, str]] = [("dcim", "0001_initial"), ("extras", "0001_initial")]
+    operations: list[Operation] = [
         migrations.CreateModel(
             name="Camera",
             fields=[
