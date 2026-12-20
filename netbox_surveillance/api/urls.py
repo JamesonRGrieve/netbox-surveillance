@@ -8,6 +8,6 @@ app_name = "netbox_surveillance"
 
 router = NetBoxRouter()
 for model, viewset in VIEWSETS.items():
-    router.register(SLUGS[model._meta.model_name], viewset)
+    router.register(SLUGS[model._meta.model_name or ""], viewset)
 
 urlpatterns = router.urls

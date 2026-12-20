@@ -75,7 +75,10 @@ class Camera(_Base):
     channel = models.PositiveSmallIntegerField(null=True, blank=True, help_text="The recorder channel (0-based).")
     description = models.CharField(max_length=200, blank=True)
 
-    class Meta:
+    device_id: int
+    recorder_id: int | None
+
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["name"]
         constraints = (
             models.UniqueConstraint(fields=["recorder", "channel"], name="surveillance_camera_unique_channel"),
@@ -103,7 +106,7 @@ class Stream(_Base):
     frigate_record = models.BooleanField(default=False)
     frigate_detect = models.BooleanField(default=False)
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["camera", "role"]
         constraints = (models.UniqueConstraint(fields=["camera", "role"], name="surveillance_stream_unique_role"),)
 
@@ -119,7 +122,7 @@ class RecordingSchedule(_Base):
     mode = models.CharField(max_length=12, choices=RecordingModeChoices)
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["camera"]
 
     def __str__(self) -> str:
@@ -137,7 +140,7 @@ class MotionDetection(_Base):
     )
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["camera"]
         verbose_name = "Motion detection"
         verbose_name_plural = "Motion detection"
@@ -160,7 +163,10 @@ class Notification(_Base):
     week_table = models.CharField(max_length=WEEK_HOURS, blank=True, validators=[validate_week_table])
     secret_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
 
-    class Meta:
+    device_id: int
+    camera_id: int | None
+
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["device", "name"]
         constraints = (
             models.UniqueConstraint(fields=["device", "kind", "name"], name="surveillance_notification_unique"),
@@ -173,7 +179,8 @@ class Notification(_Base):
         super().clean()
         if "@" in self.target and "://" in self.target and self.target.split("://", 1)[1].split("/")[0].count("@"):
             raise ValidationError({"target": "Credentials belong in secret_ref, not in the target URL."})
-        if self.camera_id and self.camera.device_id != self.device_id and self.camera.recorder_id != self.device_id:
+        camera = self.camera
+        if camera is not None and camera.device_id != self.device_id and camera.recorder_id != self.device_id:
             raise ValidationError({"camera": "The camera must be on this device or recorded by it."})
 
 
@@ -183,7 +190,9 @@ class DoorRelay(_Base):
     name = models.CharField(max_length=100, blank=True)
     passcode_ref = models.CharField(max_length=255, blank=True, validators=[validate_openbao_ref])
 
-    class Meta:
+    device_id: int
+
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["device", "number"]
         constraints = (models.UniqueConstraint(fields=["device", "number"], name="surveillance_relay_unique"),)
 
@@ -210,7 +219,11 @@ class DoorTrigger(_Base):
     )
     enabled = models.BooleanField(default=True)
 
-    class Meta:
+    device_id: int
+    relay_id: int | None
+    notification_id: int | None
+
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["device", "input", "input_label", "action"]
         constraints = (
             models.UniqueConstraint(
@@ -232,7 +245,7 @@ class DoorTrigger(_Base):
             raise ValidationError({"relay": "A relay action names exactly one relay; other actions name none."})
         if (self.action in (TriggerActionChoices.HTTP, TriggerActionChoices.SIP)) != (self.notification_id is not None):
             raise ValidationError({"notification": "An HTTP or SIP action names its target notification; others none."})
-        if self.relay_id and self.relay.device_id != self.device_id:
+        if self.relay is not None and self.relay.device_id != self.device_id:
             raise ValidationError({"relay": "The relay must be on the same device."})
 
 
@@ -245,7 +258,7 @@ class DoorTriggerWindow(_Base):
         validators=[MaxValueValidator(WEEK_SECONDS - 1)], help_text="Inclusive end, seconds from Sunday 00:00 UTC."
     )
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["trigger", "start_second"]
         constraints = (models.UniqueConstraint(fields=["trigger", "start_second"], name="surveillance_window_unique"),)
 
@@ -254,9 +267,12 @@ class DoorTriggerWindow(_Base):
 
     def clean(self) -> None:
         super().clean()
-        if self.start_second is not None and self.start_second % HALF_HOUR:
+        # A failed field validation leaves the value unset, so these guards are real at runtime.
+        start: int | None = getattr(self, "start_second", None)
+        end: int | None = getattr(self, "end_second", None)
+        if start is not None and start % HALF_HOUR:
             raise ValidationError({"start_second": "Must start on a half-hour (a multiple of 1800)."})
-        if self.start_second is not None and self.end_second is not None and self.end_second < self.start_second:
+        if start is not None and end is not None and end < start:
             raise ValidationError({"end_second": "Must not be before the start."})
 
 
@@ -290,7 +306,7 @@ class SipEndpoint(_Base):
         null=True, blank=True, validators=[MinValueValidator(30), MaxValueValidator(300)]
     )
 
-    class Meta:
+    class Meta(_Base.Meta):
         ordering: ClassVar[list[str]] = ["device"]
         verbose_name = "SIP endpoint"
 

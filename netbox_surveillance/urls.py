@@ -27,7 +27,7 @@ SLUGS = {
 
 
 def _routes(model: type[Model]):
-    name, v = model._meta.model_name, VIEWS[model]
+    name, v = model._meta.model_name or "", VIEWS[model]
     slug = SLUGS[name]
     return [
         path(f"{slug}/", v["list"].as_view(), name=f"{name}_list"),
