@@ -37,109 +37,119 @@ def _device(field: str = "device") -> django_filters.ModelMultipleChoiceFilter:
 
 
 class CameraFilterSet(NetBoxModelFilterSet):
-    device_id = _device()
-    recorder_id = _device("recorder")
+    device_id: django_filters.ModelMultipleChoiceFilter = _device()
+    recorder_id: django_filters.ModelMultipleChoiceFilter = _device("recorder")
 
     class Meta:
         model = Camera
-        fields = ("id", "name", "channel")
+        fields: tuple[str, ...] = ("id", "name", "channel")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(description__icontains=value))
 
 
 class StreamFilterSet(NetBoxModelFilterSet):
-    camera_id = _fk("camera", Camera.objects.all(), "Camera (ID)")
-    role = django_filters.MultipleChoiceFilter(choices=choices.StreamRoleChoices)
-    codec = django_filters.MultipleChoiceFilter(choices=choices.CodecChoices)
+    camera_id: django_filters.ModelMultipleChoiceFilter = _fk("camera", Camera.objects.all(), "Camera (ID)")
+    role: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=choices.StreamRoleChoices)
+    codec: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(choices=choices.CodecChoices)
 
     class Meta:
         model = Stream
-        fields = ("id", "frigate_record", "frigate_detect")
+        fields: tuple[str, ...] = ("id", "frigate_record", "frigate_detect")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(camera__name__icontains=value) | Q(rtsp_path__icontains=value))
 
 
 class RecordingScheduleFilterSet(NetBoxModelFilterSet):
-    camera_id = _fk("camera", Camera.objects.all(), "Camera (ID)")
-    mode = django_filters.MultipleChoiceFilter(choices=choices.RecordingModeChoices)
+    camera_id: django_filters.ModelMultipleChoiceFilter = _fk("camera", Camera.objects.all(), "Camera (ID)")
+    mode: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=choices.RecordingModeChoices
+    )
 
     class Meta:
         model = RecordingSchedule
-        fields = ("id",)
+        fields: tuple[str, ...] = ("id",)
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(camera__name__icontains=value)
 
 
 class MotionDetectionFilterSet(NetBoxModelFilterSet):
-    camera_id = _fk("camera", Camera.objects.all(), "Camera (ID)")
+    camera_id: django_filters.ModelMultipleChoiceFilter = _fk("camera", Camera.objects.all(), "Camera (ID)")
 
     class Meta:
         model = MotionDetection
-        fields = ("id", "enabled")
+        fields: tuple[str, ...] = ("id", "enabled")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(camera__name__icontains=value)
 
 
 class NotificationFilterSet(NetBoxModelFilterSet):
-    device_id = _device()
-    camera_id = _fk("camera", Camera.objects.all(), "Camera (ID)")
-    kind = django_filters.MultipleChoiceFilter(choices=choices.NotificationKindChoices)
+    device_id: django_filters.ModelMultipleChoiceFilter = _device()
+    camera_id: django_filters.ModelMultipleChoiceFilter = _fk("camera", Camera.objects.all(), "Camera (ID)")
+    kind: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=choices.NotificationKindChoices
+    )
 
     class Meta:
         model = Notification
-        fields = ("id", "name", "enabled")
+        fields: tuple[str, ...] = ("id", "name", "enabled")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(target__icontains=value))
 
 
 class DoorRelayFilterSet(NetBoxModelFilterSet):
-    device_id = _device()
+    device_id: django_filters.ModelMultipleChoiceFilter = _device()
 
     class Meta:
         model = DoorRelay
-        fields = ("id", "number", "name")
+        fields: tuple[str, ...] = ("id", "number", "name")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(name__icontains=value) | Q(device__name__icontains=value))
 
 
 class DoorTriggerFilterSet(NetBoxModelFilterSet):
-    device_id = _device()
-    relay_id = _fk("relay", DoorRelay.objects.all(), "Relay (ID)")
-    notification_id = _fk("notification", Notification.objects.all(), "Notification (ID)")
-    input = django_filters.MultipleChoiceFilter(choices=choices.TriggerInputChoices)
-    action = django_filters.MultipleChoiceFilter(choices=choices.TriggerActionChoices)
+    device_id: django_filters.ModelMultipleChoiceFilter = _device()
+    relay_id: django_filters.ModelMultipleChoiceFilter = _fk("relay", DoorRelay.objects.all(), "Relay (ID)")
+    notification_id: django_filters.ModelMultipleChoiceFilter = _fk(
+        "notification", Notification.objects.all(), "Notification (ID)"
+    )
+    input: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=choices.TriggerInputChoices
+    )
+    action: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
+        choices=choices.TriggerActionChoices
+    )
 
     class Meta:
         model = DoorTrigger
-        fields = ("id", "input_label", "enabled")
+        fields: tuple[str, ...] = ("id", "input_label", "enabled")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(input_label__icontains=value) | Q(device__name__icontains=value))
 
 
 class DoorTriggerWindowFilterSet(NetBoxModelFilterSet):
-    trigger_id = _fk("trigger", DoorTrigger.objects.all(), "Trigger (ID)")
+    trigger_id: django_filters.ModelMultipleChoiceFilter = _fk("trigger", DoorTrigger.objects.all(), "Trigger (ID)")
 
     class Meta:
         model = DoorTriggerWindow
-        fields = ("id", "start_second", "end_second")
+        fields: tuple[str, ...] = ("id", "start_second", "end_second")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(trigger__input_label__icontains=value)
 
 
 class SipEndpointFilterSet(NetBoxModelFilterSet):
-    device_id = _device()
+    device_id: django_filters.ModelMultipleChoiceFilter = _device()
 
     class Meta:
         model = SipEndpoint
-        fields = ("id", "enabled", "extension_id")
+        fields: tuple[str, ...] = ("id", "enabled", "extension_id")
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(device__name__icontains=value) | Q(register_url__icontains=value))

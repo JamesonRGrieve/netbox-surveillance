@@ -14,6 +14,8 @@ identity. Everything else FKs core NetBox.
 ``*_ref`` fields are OpenBao KV path references, validated by :func:`validate_openbao_ref`.
 """
 
+from __future__ import annotations
+
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"
@@ -28,7 +30,7 @@ class NetBoxSurveillanceConfig(PluginConfig):
     base_url = "surveillance"
     min_version = "4.6.0"
     max_version = "4.6.99"
-    required_plugins = ("netbox_services", "netbox_telephony")
+    required_plugins: tuple[str, ...] = ("netbox_services", "netbox_telephony")
 
 
 config = NetBoxSurveillanceConfig

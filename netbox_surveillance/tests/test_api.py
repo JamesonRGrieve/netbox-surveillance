@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """REST CRUD against a real DB and the real API client (no mocks)."""
 
+from __future__ import annotations
+
 import unittest
 from typing import Any, ClassVar
 
@@ -37,7 +39,7 @@ class CameraAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"description": "updated"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         nvr = make_device("nvr")
         for i in range(3):
             Camera.objects.create(name=f"cam{i}", device=nvr, recorder=nvr, channel=i)
@@ -52,7 +54,7 @@ class StreamAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"fps": 15}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         dev = make_device("cam")
         cams = [Camera.objects.create(name=f"c{i}", device=dev) for i in range(6)]
         for c in cams[:3]:
@@ -66,7 +68,7 @@ class RecordingScheduleAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"mode": RecordingModeChoices.OFF}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         dev = make_device("cam")
         cams = [Camera.objects.create(name=f"c{i}", device=dev) for i in range(6)]
         for c in cams[:3]:
@@ -82,7 +84,7 @@ class DoorRelayAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"name": "door"}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         dev = make_device("door")
         for n in (1, 2, 3):
             DoorRelay.objects.create(device=dev, number=n)
@@ -97,7 +99,7 @@ class DoorTriggerAPITest(_CRUD):
     bulk_update_data: ClassVar[Any] = {"enabled": False}
 
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         dev = make_device("door")
         relay = DoorRelay.objects.create(device=dev, number=1)
         for i in range(3):
