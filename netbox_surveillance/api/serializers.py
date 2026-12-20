@@ -29,6 +29,12 @@ def _nested(model):
 # Telephony generates its serializer classes too, so the module is read at runtime.
 _ExtensionSerializer: Any = import_module("netbox_telephony.api.serializers").ExtensionSerializer
 
+
+def _extension(_req: bool) -> Any:
+    """The telephony extension a SIP endpoint registers as, always optional."""
+    return _ExtensionSerializer(nested=True, required=False, allow_null=True)
+
+
 _NESTED = {m: _nested(m) for m in (Camera, DoorRelay, DoorTrigger, Notification)}
 _FK_SERIALIZERS = {
     "device": lambda req: DeviceSerializer(nested=True, required=req),
@@ -37,7 +43,7 @@ _FK_SERIALIZERS = {
     "relay": lambda req: _NESTED[DoorRelay](nested=True, required=False, allow_null=True),
     "notification": lambda req: _NESTED[Notification](nested=True, required=False, allow_null=True),
     "trigger": lambda req: _NESTED[DoorTrigger](nested=True, required=req),
-    "extension": lambda _req: _ExtensionSerializer(nested=True, required=False, allow_null=True),
+    "extension": _extension,
 }
 # A model's optional camera FK (a notification may be for the whole device).
 _OPTIONAL_CAMERA = {Notification}
