@@ -1,0 +1,7 @@
+{
+  "camera:api_list_objects": 12,
+  "doorrelay:api_list_objects": 12,
+  "doortrigger:api_list_objects": 14,
+  "recordingschedule:api_list_objects": 12,
+  "stream:api_list_objects": 12
+}
