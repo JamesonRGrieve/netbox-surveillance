@@ -14,6 +14,8 @@ if TYPE_CHECKING:
 
 _LINKED = {"device", "recorder", "camera", "relay", "notification", "trigger"}
 _CHOICES = {"role", "codec", "mode", "kind", "input", "action"}
+# Shown by default even past the first six fields: when a door code or tag stops working.
+_ALWAYS_SHOWN = {"valid_until"}
 
 
 def _table(model: type[Model]):
@@ -34,7 +36,7 @@ def _table(model: type[Model]):
         {
             "model": model,
             "fields": ("pk", "id", "pk_link", *shown, "tags", "created", "last_updated"),
-            "default_columns": ("pk_link", *shown[:6]),
+            "default_columns": ("pk_link", *shown[:6], *[f for f in shown[6:] if f in _ALWAYS_SHOWN]),
         },
     )
     return type(f"{model.__name__}Table", (NetBoxTable,), attrs)

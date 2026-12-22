@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""DoorTrigger's end time: the expired filter against a real DB (no mocks)."""
+"""DoorTrigger's end time: the expired filter against a real DB (no mocks), and its column in the list."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from netbox_services.orm import manager
 from netbox_surveillance.choices import TriggerActionChoices
 from netbox_surveillance.filtersets import DoorTriggerFilterSet
 from netbox_surveillance.models import DoorRelay, DoorTrigger
+from netbox_surveillance.tables import TABLES
 
 from .test_models import make_device
 
@@ -56,3 +57,15 @@ class DoorTriggerExpiryTest(TestCase):
     def test_valid_until_lookup(self) -> None:
         """The end time also takes NetBox's date lookups."""
         self.assertEqual(self._pks({"valid_until__lt": [now().isoformat()]}), {self.ended.pk})
+
+
+def _default_columns(meta: Any) -> tuple[str, ...]:
+    return tuple(meta.default_columns)
+
+
+class DoorTriggerListColumnsTest(TestCase):
+    def test_end_time_is_a_default_column(self) -> None:
+        """The door trigger list shows when a code stops working, although it is past the first six fields."""
+        columns = _default_columns(TABLES[DoorTrigger].Meta)
+        self.assertIn("valid_until", columns)
+        self.assertEqual(columns[:2], ("pk_link", "device"))
