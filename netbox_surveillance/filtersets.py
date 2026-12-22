@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 import django_filters
 from dcim.models import Device
 from django.db.models import Q
+from django.utils.timezone import now
 from netbox.filtersets import NetBoxModelFilterSet
 
 from . import choices
@@ -124,10 +125,19 @@ class DoorTriggerFilterSet(NetBoxModelFilterSet):
     action: django_filters.MultipleChoiceFilter = django_filters.MultipleChoiceFilter(
         choices=choices.TriggerActionChoices
     )
+    expired: django_filters.BooleanFilter = django_filters.BooleanFilter(method="filter_expired", label="Expired")
 
     class Meta:
         model = DoorTrigger
-        fields: tuple[str, ...] = ("id", "input_label", "enabled")
+        fields: tuple[str, ...] = ("id", "input_label", "enabled", "valid_until")
+
+    def filter_expired(self, queryset: QuerySet[Any], name: str, value: bool) -> QuerySet[Any]:
+        """Yes: triggers whose end has passed. No: no end, or an end still ahead (what a station should get).
+
+        django-filter never calls a method filter with an empty value, so value is always a bool here.
+        """
+        ended = Q(valid_until__lte=now())
+        return queryset.filter(ended) if value else queryset.exclude(ended)
 
     def search(self, queryset: QuerySet[Any], name: str, value: str) -> QuerySet[Any]:
         return queryset.filter(Q(input_label__icontains=value) | Q(device__name__icontains=value))

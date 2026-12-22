@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from dcim.models import Device
 from netbox.forms import NetBoxModelFilterSetForm, NetBoxModelForm
 from utilities.forms.fields import DynamicModelChoiceField, TagFilterField
+from utilities.forms.widgets import DateTimePicker
 
 from .models import (
     Camera,
@@ -45,7 +46,18 @@ FORM_FIELDS: dict[type[Model], list[str]] = {
     MotionDetection: ["camera", "enabled", "sensitivity", "week_table", "tags"],
     Notification: ["device", "camera", "name", "kind", "target", "enabled", "week_table", "secret_ref", "tags"],
     DoorRelay: ["device", "number", "name", "passcode_ref", "tags"],
-    DoorTrigger: ["device", "input", "input_label", "input_ref", "action", "relay", "notification", "enabled", "tags"],
+    DoorTrigger: [
+        "device",
+        "input",
+        "input_label",
+        "input_ref",
+        "action",
+        "relay",
+        "notification",
+        "enabled",
+        "valid_until",
+        "tags",
+    ],
     DoorTriggerWindow: ["trigger", "start_second", "end_second", "tags"],
     SipEndpoint: [
         "device",
@@ -72,6 +84,8 @@ _FK_QUERYSETS: dict[str, Callable[[], QuerySet[Any]]] = {
     "trigger": DoorTrigger.objects.all,
 }
 _OPTIONAL_FKS = {"recorder", "relay", "notification"}
+# Date-time fields get NetBox's own picker.
+_WIDGETS: dict[str, Callable[[], Any]] = {"valid_until": DateTimePicker}
 
 
 def _model_form(model: type[Model]):
@@ -83,7 +97,8 @@ def _model_form(model: type[Model]):
         for fk in FORM_FIELDS[model]
         if fk in _FK_QUERYSETS
     }
-    attrs["Meta"] = type("Meta", (), {"model": model, "fields": FORM_FIELDS[model]})
+    widgets = {f: _WIDGETS[f]() for f in FORM_FIELDS[model] if f in _WIDGETS}
+    attrs["Meta"] = type("Meta", (), {"model": model, "fields": FORM_FIELDS[model], "widgets": widgets})
     return type(f"{model.__name__}Form", (NetBoxModelForm,), attrs)
 
 

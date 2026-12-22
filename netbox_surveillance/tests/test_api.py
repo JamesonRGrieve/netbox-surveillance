@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import unittest
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from utilities.testing import APIViewTestCases
@@ -122,6 +123,8 @@ class DoorTriggerAPITest(_CRUD):
                 "input_ref": "prod/zephyrex/infra/shop/door/keypad",
                 "action": "relay",
                 "relay": relay.pk,
+                # a contractor's code that stops at the end of their job
+                "valid_until": datetime(2027, 1, 31, 17, 0, tzinfo=UTC) if i == 0 else None,
             }
             for i in range(3)
         ]

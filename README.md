@@ -13,7 +13,7 @@ plugin adds what core NetBox has no place for, hung off `dcim.Device`:
 | MotionDetection | Motion detection on/off, sensitivity and week table |
 | Notification | Push, email, FTP, HTTP or SIP alerts a device sends |
 | DoorRelay | A door station's relay and its passcode reference |
-| DoorTrigger, DoorTriggerWindow | Input (doorbell, keypad, motion, RFID) → action rules and their time windows |
+| DoorTrigger, DoorTriggerWindow | Input (doorbell, keypad, motion, RFID) → action rules and their time windows. A staff or contractor code or tag can end at `valid_until`; `?expired=false` lists what a station should still accept |
 | SipEndpoint | A door station's SIP client |
 
 No secret is ever stored here. Passwords, passcodes and keypad codes live in OpenBao; the `*_ref`

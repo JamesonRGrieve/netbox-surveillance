@@ -20,12 +20,14 @@ KV paths and are validated by :func:`validate_openbao_ref`.
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from netbox.models import NetBoxModel
 from netbox_services.validators import validate_openbao_ref  # N8: services owns the rule; re-exported for migrations
 
@@ -252,6 +254,12 @@ class DoorTrigger(_Base):
         Notification, on_delete=models.CASCADE, null=True, blank=True, related_name="door_triggers"
     )
     enabled: models.BooleanField[bool] = models.BooleanField(default=True)
+    valid_until: models.DateTimeField[datetime | None] = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("valid until"),
+        help_text=_("A staff or contractor code or tag stops working at this time. Empty: no end."),
+    )
 
     device_id: int
     relay_id: int | None
