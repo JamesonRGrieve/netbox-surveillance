@@ -1,6 +1,6 @@
 # netbox-surveillance
 
-A NetBox 4.6 plugin that models IP cameras, NVRs and door stations without tying them to one vendor.
+A NetBox 4.6 and 4.7 plugin that models IP cameras, NVRs and door stations without tying them to one vendor.
 
 Devices, their interfaces, addresses and WiFi stay in core NetBox (DCIM, IPAM, wireless). This
 plugin adds what core NetBox has no place for, hung off `dcim.Device`:
