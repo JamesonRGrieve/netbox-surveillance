@@ -16,6 +16,7 @@ identity. Everything else FKs core NetBox.
 
 from __future__ import annotations
 
+from django.utils.translation import gettext_lazy as _
 from netbox.plugins import PluginConfig
 
 __version__ = "0.0.1"
@@ -31,6 +32,14 @@ class NetBoxSurveillanceConfig(PluginConfig):
     min_version = "4.6.0"
     max_version = "4.7.99"
     required_plugins: tuple[str, ...] = ("netbox_services", "netbox_telephony")
+    # Counted on netbox-services' "Waiting for me" dashboard tile (G5): door codes past their end, still enabled.
+    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+        (
+            _("Door codes ended, still enabled"),
+            "netbox_surveillance.doortrigger",
+            {"expired": "true", "enabled": "true"},
+        ),
+    )
 
 
 config = NetBoxSurveillanceConfig
