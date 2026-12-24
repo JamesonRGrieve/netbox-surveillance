@@ -33,7 +33,7 @@ class NetBoxSurveillanceConfig(PluginConfig):
     max_version = "4.7.99"
     required_plugins: tuple[str, ...] = ("netbox_services", "netbox_telephony")
     # Counted on netbox-services' "Waiting for me" dashboard tile (G5): door codes past their end, still enabled.
-    waiting: tuple[tuple[str, str, dict[str, str]], ...] = (
+    waiting: tuple[tuple[object, str, dict[str, str]], ...] = (
         (
             _("Door codes ended, still enabled"),
             "netbox_surveillance.doortrigger",
